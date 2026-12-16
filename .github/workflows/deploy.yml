@@ -1,0 +1,32 @@
+name: Deploy Mesto to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Build
+        env:
+          VITE_MESTO_COHORT_ID: ${{ secrets.MESTO_COHORT_ID }}
+          VITE_MESTO_TOKEN: ${{ secrets.MESTO_TOKEN }}
+        run: npm run build
+      - name: Publish compiled files
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          personal_token: ${{ secrets.PUBLIC_PAGES_TOKEN }}
+          external_repository: Artos-os/mesto-production
+          publish_dir: ./dist
+          publish_branch: main
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
