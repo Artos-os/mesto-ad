@@ -1,4 +1,4 @@
-import { createCardElement, updateCardLikes } from "./components/card.js";
+import { createCardElement, removeCardElement, updateCardLikes } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
 import { clearValidation, enableValidation } from "./components/validation.js";
 import {
@@ -35,9 +35,7 @@ const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
 const cardInfoModalWindow = document.querySelector(".popup_type_info");
-const cardInfoTitle = cardInfoModalWindow.querySelector(".popup__title");
 const cardInfoList = cardInfoModalWindow.querySelector(".popup__info");
-const cardInfoText = cardInfoModalWindow.querySelector(".popup__text");
 const cardInfoUsers = cardInfoModalWindow.querySelector(".popup__list");
 let userId;
 
@@ -67,13 +65,12 @@ const handleInfoClick = (cardId) => {
   getCardList().then((cards) => {
     const card = cards.find((item) => item._id === cardId);
     if (!card) throw new Error("Карточка не найдена");
-    cardInfoTitle.textContent = card.name;
     cardInfoList.replaceChildren(
-      createInfoString("Автор:", card.owner.name),
+      createInfoString("Описание:", card.name),
       createInfoString("Дата создания:", formatDate(new Date(card.createdAt))),
+      createInfoString("Владелец:", card.owner.name),
       createInfoString("Количество лайков:", String(card.likes.length))
     );
-    cardInfoText.textContent = "Понравилось пользователям:";
     const userTemplate = document.querySelector("#popup-info-user-preview-template");
     cardInfoUsers.replaceChildren(...card.likes.map((user) => {
       const item = userTemplate.content.firstElementChild.cloneNode(true);
@@ -84,7 +81,7 @@ const handleInfoClick = (cardId) => {
   }).catch(showError);
 };
 const handleDeleteCard = (cardId, cardElement) => {
-  removeCard(cardId).then(() => cardElement.remove()).catch(showError);
+  removeCard(cardId).then(() => removeCardElement(cardElement)).catch(showError);
 };
 const handleLikeCard = (cardId, isLiked, cardElement) => {
   changeLikeCardStatus(cardId, isLiked)

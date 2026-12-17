@@ -11,6 +11,10 @@ export const updateCardLikes = (cardElement, cardData, userId) => {
   likeCount.textContent = cardData.likes.length;
 };
 
+export const removeCardElement = (cardElement) => {
+  cardElement.remove();
+};
+
 export const createCardElement = (
   data,
   userId,
